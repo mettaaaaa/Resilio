@@ -2,53 +2,106 @@
 import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import DashboardContent from "./components/DashboardContent";
+import CareerResilienceAssessment from "./components/CareerResilienceAssessment";
 
 function App() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [activePage, setActivePage] = useState("Overview");
+
+  const toggleSidebar = () => {
+    setIsSidebarOpen((prev) => !prev);
+  };
+
+  const handleNavigate = (page: string) => {
+    setActivePage(page);
+    setIsSidebarOpen(false);
+  };
 
   return (
-    <div className="min-h-screen flex bg-background">
-      <Sidebar
-        isOpen={isSidebarOpen}
-        onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
-      />
+    <div className="min-h-screen bg-background overflow-x-hidden">
 
-      <main className="flex-1 min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-7 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      {/* Overlay */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-40 cursor-pointer"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <div
+        className={`
+          fixed inset-y-0 left-0 z-50 w-[225px]
+          transition-transform duration-300 ease-in-out
+          ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
+        `}
+      >
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onToggle={toggleSidebar}
+          activePage={activePage}
+          onNavigate={handleNavigate}
+        />
+      </div>
+
+      {/* Main Content */}
+      <main className="min-h-screen w-full min-w-0">
+
+        {/* Header */}
+        <header className="min-h-16 bg-white border-b border-slate-200 px-4 sm:px-5 lg:px-7 py-3 flex items-center justify-between gap-3">
+
+          <div className="flex items-center gap-3 min-w-0">
             <button
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="border rounded-lg p-2 hover:bg-slate-100"
+              onClick={toggleSidebar}
+              className="shrink-0 cursor-pointer border rounded-lg p-2 hover:bg-slate-100 transition"
+              aria-label="Toggle sidebar"
             >
               ☰
             </button>
 
-            <div>
-              <h1 className="text-lg font-bold text-deep-navy">
-                Overview Dashboard
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold text-deep-navy truncate">
+                {activePage === "Overview"
+                  ? "Overview Dashboard"
+                  : activePage}
               </h1>
-              <p className="text-xs text-slate-500">
-                Good morning, Alex! Here's an overview of your career and financial resilience.
+
+              <p className="hidden sm:block text-xs text-slate-500 truncate">
+                {activePage === "Overview"
+                  ? "Good morning, Alex! Here's an overview of your career and financial resilience."
+                  : "Evaluate your career resilience and development opportunities."}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-xs bg-blue-50 text-blue-700 px-3 py-2 rounded-lg">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <span className="hidden md:inline-block text-xs bg-blue-50 text-blue-700 px-3 py-2 rounded-lg whitespace-nowrap">
               ⓘ Prototype Sample Data
             </span>
 
-            <button className="border rounded-lg p-2">
+            <button
+              className="hidden sm:block cursor-pointer border rounded-lg p-2 hover:bg-slate-100 transition"
+              aria-label="Notifications"
+            >
               ♧
             </button>
 
-            <button className="border rounded-lg px-3 py-2 text-xs">
-              AP &nbsp; Alex Pratama
+            <button className="cursor-pointer border rounded-lg px-2 sm:px-3 py-2 text-xs hover:bg-slate-100 transition whitespace-nowrap">
+              <span className="sm:hidden">AP</span>
+              <span className="hidden sm:inline">AP &nbsp; Alex Pratama</span>
             </button>
           </div>
         </header>
 
-        <DashboardContent />
+        {/* Page Content */}
+        <div className="w-full min-w-0">
+          {activePage === "Overview" && <DashboardContent />}
+
+          {activePage === "Career Resilience" && (
+            <CareerResilienceAssessment />
+          )}
+        </div>
+
       </main>
     </div>
   );
