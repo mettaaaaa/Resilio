@@ -68,3 +68,17 @@ export async function loginUser(input: LoginInput) {
     token: signToken(user.id),
   };
 }
+
+export async function getUserById(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: publicUserSelect, // passwordHash tidak ikut
+  });
+
+  // Token masih valid tapi user-nya sudah tidak ada di database
+  if (!user) {
+    throw new AppError(404, "User tidak ditemukan");
+  }
+
+  return user;
+}
