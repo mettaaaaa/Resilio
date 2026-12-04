@@ -15,7 +15,7 @@ function OverviewPanels() {
             </p>
           </div>
 
-          <button className="text-xs text-primary font-medium">
+          <button className="cursor-pointer text-xs text-primary font-medium">
             Full Report
           </button>
         </div>
@@ -132,7 +132,7 @@ function OverviewPanels() {
             </p>
           </div>
 
-          <button className="text-xs text-primary font-medium">
+          <button className="cursor-pointer text-xs text-primary font-medium">
             Adjust Inputs
           </button>
         </div>

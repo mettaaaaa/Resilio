@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%">
+  
+  <rect width="64" height="64" rx="16" fill="#0F172A" />
+
+  
+  <g transform="translate(4, 4)">
+    {/* Batang Utama */}
+    <rect x="14" y="12" width="9" height="32" rx="4.5" fill="#FFFFFF" />
+    
+    {/* Lengkungan Wave Atas */}
+    <path d="M 23 12 C 42 12, 48 22, 38 33 C 30 40, 23 35, 23 35" fill="none" stroke="#10B981" stroke-width="8" stroke-linecap="round" />
+
+    {/* Kakinya (Anak Panah Naik) */}
+    <path d="M 27 34 Q 35 34, 45 44" fill="none" stroke="#34D399" stroke-width="8" stroke-linecap="round" />
+  </g>
+</svg>

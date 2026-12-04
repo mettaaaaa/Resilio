@@ -1,10 +1,13 @@
+
 interface SidebarProps {
   isOpen: boolean;
   onToggle: () => void;
+  activePage: string;
+  onNavigate: (page: string) => void;
 }
 
 const menuItems = [
-  { label: "Overview", icon: "⊞", active: true },
+  { label: "Overview", icon: "⊞" },
   { label: "Career Resilience", icon: "⌁" },
   { label: "Financial Simulator", icon: "▦" },
   { label: "Career Transition", icon: "↗" },
@@ -19,58 +22,70 @@ const otherItems = [
   { label: "Help & Support", icon: "ⓘ" },
 ];
 
-function Sidebar({ isOpen }: SidebarProps) {
+function Sidebar({
+  onToggle,
+  activePage,
+  onNavigate,
+}: SidebarProps) {
   return (
-    <aside
-      className={`shrink-0 min-h-screen bg-white border-r border-slate-200 flex flex-col overflow-hidden transition-all duration-300 ${
-        isOpen
-          ? "w-[225px] opacity-100"
-          : "w-0 opacity-0 border-r-0"
-      }`}
-    >
-      {/* Logo */}
-      <div className="h-16 min-w-[225px] flex items-center gap-3 px-5 border-b border-slate-100">
-        <div className="w-8 h-8 rounded-lg bg-deep-navy text-white flex items-center justify-center">
-          ◈
-        </div>
+    <aside className="w-[225px] h-screen bg-white border-r border-slate-200 flex flex-col shrink-0 overflow-hidden">
 
-        <div>
-          <h1 className="font-bold text-lg text-deep-navy leading-tight">
-            Resilio
-          </h1>
-          <p className="text-[10px] text-slate-500">
-            Navigate Change
+    {/* Logo */}
+    <div className="h-16 min-h-16 flex items-center justify-between gap-3 px-5 border-b border-slate-100">
+      <div className="flex items-center gap-3">
+        <img
+          src="/src/assets/gemini-svg.svg"
+          alt="Resilio Logo"
+          className="w-8 h-8 shrink-0 object-contain"
+        />
+
+        <h1 className="font-bold text-lg text-deep-navy leading-tight">
+          Resilio
+        </h1>
+      </div>
+
+      <button
+        onClick={onToggle}
+        className="cursor-pointer text-slate-500 hover:bg-slate-100 rounded-lg p-1 transition"
+        aria-label="Close sidebar"
+      >
+        ✕
+      </button>
+    </div>
+
+      {/* Scrollable Menu */}
+      <div className="flex-1 overflow-y-auto py-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+
+        {/* Main Menu */}
+        <div className="px-4">
+          <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-3">
+            Main Menu
           </p>
+
+          <nav className="space-y-1">
+            {menuItems.map((item) => (
+              <button
+                key={item.label}
+                onClick={() => onNavigate(item.label)}
+                className={`w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs text-left transition ${
+                  activePage === item.label
+                    ? "bg-teal-50 text-teal-800 font-semibold"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <span className="text-base w-4 shrink-0 text-center">
+                  {item.icon}
+                </span>
+
+                <span className="truncate">{item.label}</span>
+              </button>
+            ))}
+          </nav>
         </div>
-      </div>
 
-      {/* Main Menu */}
-      <div className="min-w-[225px] px-4 pt-6">
-        <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-3">
-          Main Menu
-        </p>
-
-        <nav className="space-y-1">
-          {menuItems.map((item) => (
-            <button
-              key={item.label}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs text-left transition ${
-                item.active
-                  ? "bg-teal-50 text-teal-800 font-semibold"
-                  : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <span className="text-base w-4 text-center">
-                {item.icon}
-              </span>
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      </div>
 
       {/* Others */}
-      <div className="min-w-[225px] px-4 mt-6 pt-3 border-t border-slate-200">
+      <div className="px-4 mt-6 pt-3 border-t border-slate-200">
         <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-3">
           Others
         </p>
@@ -79,28 +94,40 @@ function Sidebar({ isOpen }: SidebarProps) {
           {otherItems.map((item) => (
             <button
               key={item.label}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs text-left text-slate-600 hover:bg-slate-50 transition"
+              onClick={() => {
+                if (item.label === "My Profile") {
+                  onNavigate("My Profile");
+                }
+              }}
+              className={`w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs text-left transition ${
+                activePage === item.label
+                  ? "bg-teal-50 text-teal-800 font-semibold"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
             >
-              <span className="text-base w-4 text-center">
+              <span className="text-base w-4 shrink-0 text-center">
                 {item.icon}
               </span>
-              {item.label}
+
+              <span className="truncate">{item.label}</span>
             </button>
           ))}
         </nav>
       </div>
+      </div>
+
 
       {/* User Profile */}
-      <div className="min-w-[225px] mt-auto border-t border-slate-200 p-5 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-deep-navy text-white flex items-center justify-center text-xs">
+      <div className="shrink-0 border-t border-slate-200 p-5 flex items-center gap-3">
+        <div className="w-8 h-8 shrink-0 rounded-full bg-deep-navy text-white flex items-center justify-center text-xs">
           AP
         </div>
 
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-deep-navy">
+          <p className="text-xs font-semibold text-deep-navy truncate">
             Alex Pratama
           </p>
-          <p className="text-[10px] text-slate-500">
+          <p className="text-[10px] text-slate-500 truncate">
             Employed · Operations
           </p>
         </div>
