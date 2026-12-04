@@ -1,4 +1,4 @@
-Resilio
+# Resilio
 
 Resilio is a career and financial resilience platform for people preparing for job uncertainty or recovering from a layoff. It helps users assess career readiness, estimate financial runway, explore career paths, find job matches, build reskilling plans, and track post-layoff goals.
 
