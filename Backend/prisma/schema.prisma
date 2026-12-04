@@ -22,6 +22,7 @@ model User {
   jobInteractions JobInteraction[]
   reskillingRoadmaps ReskillingRoadmap[]
   postLayoffPlans PostLayoffPlan[]
+  profile            UserProfile?
 
   @@map("users")
 }
@@ -225,4 +226,19 @@ model JobApplication {
 
   @@index([planId])
   @@map("job_applications")
+}
+
+model UserProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique // @unique = satu user hanya boleh punya satu profil
+  currentRole     String?  // jabatan saat ini, boleh kosong
+  skills          String[] // daftar skill, mis. ["React", "SQL"]
+  yearsExperience Int      @default(0) // lama pengalaman kerja (tahun)
+  minSalary       Float    @default(0) // gaji minimum per bulan yang bisa diterima
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade) // user dihapus -> profil ikut terhapus
+
+  @@map("user_profiles")
 }

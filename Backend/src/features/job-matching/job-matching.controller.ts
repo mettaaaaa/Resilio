@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { AppError } from "../../utils/app-error.js";
 import {
   createJob,
   listJobs,
@@ -11,7 +12,9 @@ import {
 
 export async function getJobs(req: Request, res: Response) {
   const userId = res.locals.userId as string;
-  const jobs = await listJobs(userId);
+  const meetsMinSalaryOnly = req.query["meetsMinSalary"] === "true";
+
+  const jobs = await listJobs(userId, { meetsMinSalaryOnly });
 
   res.status(200).json({
     status: "success",
@@ -32,16 +35,13 @@ export async function postJob(req: Request, res: Response) {
 export async function putJobInteraction(req: Request, res: Response) {
   const input = updateJobInteractionSchema.parse(req.body);
   const userId = res.locals.userId as string;
-const rawJobId = req.params["jobId"];
-const jobId = Array.isArray(rawJobId) ? rawJobId[0] : rawJobId;
 
-if (!jobId) {
-  res.status(400).json({
-    status: "error",
-    message: "A single job ID is required",
-  });
-  return;
-}
+  const rawJobId = req.params["jobId"];
+  const jobId = Array.isArray(rawJobId) ? rawJobId[0] : rawJobId;
+
+  if (!jobId) {
+    throw new AppError(400, "A single job ID is required");
+  }
 
   const interaction = await updateJobInteraction(userId, jobId, input);
 

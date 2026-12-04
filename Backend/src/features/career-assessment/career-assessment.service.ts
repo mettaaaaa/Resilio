@@ -1,17 +1,23 @@
 import { prisma } from "../../config/prisma.js";
 import type { CreateCareerAssessmentInput } from "./career-assessment.schema.js";
+import { calculateCareerResilience } from "./career-assessment.calculator.js"; // BARU
+
 
 export async function createCareerAssessment(
   userId: string,
   input: CreateCareerAssessmentInput
 ) {
-  return prisma.careerAssessment.create({
+  const result = calculateCareerResilience(input);
+
+  const assessment = await prisma.careerAssessment.create({
     data: {
       userId,
-      overallScore: input.overallScore,
-      summary: input.summary,
+      overallScore: result.overallScore,
+      summary: result.summary,
     },
   });
+
+  return { ...assessment, level: result.level, vulnerabilities: result.vulnerabilities };
 }
 
 export async function getCareerAssessments(userId: string) {

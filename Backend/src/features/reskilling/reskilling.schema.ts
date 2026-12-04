@@ -21,6 +21,11 @@ export const updateMilestoneSchema = z.object({
   completed: z.boolean(),
 });
 
+export const generateRoadmapSchema = z.object({
+  targetCareer: z.string().trim().min(1).max(150),
+  skillGaps: z.array(z.string().trim().min(1).max(100)).min(1).max(20),
+});
+
 export type CreateReskillingRoadmapInput = z.infer<
   typeof createReskillingRoadmapSchema
 >;

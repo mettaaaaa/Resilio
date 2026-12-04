@@ -4,8 +4,10 @@ import {
   getRoadmaps,
   updateMilestoneCompletion,
 } from "./reskilling.service.js";
+import { generateRoadmap } from "./reskilling.generator.js"; // BARU
 import {
   createReskillingRoadmapSchema,
+  generateRoadmapSchema, // BARU
   updateMilestoneSchema,
 } from "./reskilling.schema.js";
 
@@ -16,6 +18,17 @@ export async function postRoadmap(req: Request, res: Response) {
   const roadmap = await createRoadmap(userId, input);
 
   res.status(201).json({
+    status: "success",
+    data: { roadmap },
+  });
+}
+
+// BARU: draft tidak disimpan ke database, jadi tidak butuh userId maupun service
+export async function postRoadmapDraft(req: Request, res: Response) {
+  const input = generateRoadmapSchema.parse(req.body);
+  const roadmap = generateRoadmap(input.targetCareer, input.skillGaps);
+
+  res.status(200).json({
     status: "success",
     data: { roadmap },
   });

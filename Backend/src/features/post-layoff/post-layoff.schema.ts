@@ -30,6 +30,23 @@ export const createApplicationSchema = applicationSchema;
 
 export const updateApplicationSchema = applicationSchema.partial();
 
+export const updateBudgetItemSchema = z.object({
+  actual: z.number().nonnegative(),
+});
+
+export const updateGoalSchema = z
+  .object({
+    value: z.number().int().nonnegative().optional(),
+    target: z.number().int().positive().optional(),
+  })
+  .refine((data) => data.value !== undefined || data.target !== undefined, {
+    message: "Provide at least one of value or target",
+  });
+
 export type CreatePostLayoffPlanInput = z.infer<
   typeof createPostLayoffPlanSchema
 >;
+
+export type UpdateBudgetItemInput = z.infer<typeof updateBudgetItemSchema>;
+
+export type UpdateGoalInput = z.infer<typeof updateGoalSchema>;
