@@ -10,12 +10,219 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid()) // ID acak, tidak bisa ditebak berurutan
-  email        String   @unique // tidak boleh ada dua akun dengan email sama
-  passwordHash String // yang disimpan hash bcrypt, BUKAN password asli
-  name         String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt // diperbarui otomatis tiap data berubah
+  id                 String             @id @default(uuid())
+  email              String             @unique
+  passwordHash       String
+  name               String
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  careerAssessments  CareerAssessment[]
+  financialSimulations FinancialSimulation[]
+  careerTransitions CareerTransition[]
+  jobInteractions JobInteraction[]
+  reskillingRoadmaps ReskillingRoadmap[]
+  postLayoffPlans PostLayoffPlan[]
 
-  @@map("users") // nama tabel di database: users
+  @@map("users")
+}
+
+model CareerAssessment {
+  id        String   @id @default(uuid())
+  userId    String
+  overallScore Int
+  summary   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("career_assessments")
+}
+
+model FinancialSimulation {
+  id             String   @id @default(uuid())
+  userId         String
+  scenario       String
+  savings        Float
+  emergencyFund  Float
+  monthlyIncome  Float
+  severance      Float
+  essentialExpenses    Float
+  nonessentialExpenses Float
+  debtPayments   Float
+  cutPercentage Float?
+  delayMonths    Int?
+  runwayMonths   Float
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("financial_simulations")
+}
+
+model CareerTransition {
+  id                  String   @id @default(uuid())
+  userId              String
+  targetRole          String
+  skillCompatibility  Int
+  salaryRange         String
+  skillGaps           String
+  estimatedTrainingCost Float
+  estimatedDuration   String
+  industryDemand      String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("career_transitions")
+}
+
+model Job {
+  id          String   @id @default(uuid())
+  title       String
+  company     String
+  location    String
+  arrangement String
+  type        String
+  level       String
+  minSalary   Float
+  maxSalary   Float
+  salaryType  String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  skills       JobSkill[]
+  interactions JobInteraction[]
+
+  @@map("jobs")
+}
+
+model JobSkill {
+  id     String @id @default(uuid())
+  jobId  String
+  name   String
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@map("job_skills")
+}
+
+model JobInteraction {
+  id        String   @id @default(uuid())
+  userId    String
+  jobId     String
+  saved     Boolean  @default(false)
+  applied   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@index([jobId])
+  @@map("job_interactions")
+}
+
+model ReskillingRoadmap {
+  id          String   @id @default(uuid())
+  userId      String
+  targetCareer String
+  estimatedDuration String
+  estimatedCost Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestones ReskillingMilestone[]
+
+  @@index([userId])
+  @@map("reskilling_roadmaps")
+}
+
+model ReskillingMilestone {
+  id          String   @id @default(uuid())
+  roadmapId   String
+  skill       String
+  objective   String
+  resource    String
+  duration    String
+  cost        String
+  priority    String
+  completed   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  roadmap ReskillingRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+  @@index([roadmapId])
+  @@map("reskilling_milestones")
+}
+
+model PostLayoffPlan {
+  id        String   @id @default(uuid())
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budgets      BudgetItem[]
+  goals        JobSearchGoal[]
+  applications JobApplication[]
+
+  @@index([userId])
+  @@map("post_layoff_plans")
+}
+
+model BudgetItem {
+  id         String   @id @default(uuid())
+  planId     String
+  category   String
+  planned    Float
+  actual     Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  plan PostLayoffPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@map("budget_items")
+}
+
+model JobSearchGoal {
+  id        String   @id @default(uuid())
+  planId    String
+  title     String
+  target    Int
+  unit      String
+  value     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plan PostLayoffPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@map("job_search_goals")
+}
+
+model JobApplication {
+  id        String   @id @default(uuid())
+  planId    String
+  role      String
+  company   String
+  salary    String
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plan PostLayoffPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@map("job_applications")
 }
