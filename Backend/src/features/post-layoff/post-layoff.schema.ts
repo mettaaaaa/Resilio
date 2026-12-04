@@ -1,0 +1,35 @@
+import { z } from "zod";
+
+const budgetItemSchema = z.object({
+  category: z.string().trim().min(1).max(100),
+  planned: z.number().nonnegative(),
+  actual: z.number().nonnegative(),
+});
+
+const goalSchema = z.object({
+  title: z.string().trim().min(1).max(150),
+  target: z.number().int().nonnegative(),
+  unit: z.string().trim().min(1).max(50),
+  value: z.number().int().nonnegative().optional(),
+});
+
+const applicationSchema = z.object({
+  role: z.string().trim().min(1).max(150),
+  company: z.string().trim().min(1).max(150),
+  salary: z.string().trim().min(1).max(100),
+  status: z.enum(["Saved", "Applied", "In Review", "Interview", "Offer", "Rejected"]),
+});
+
+export const createPostLayoffPlanSchema = z.object({
+  budgets: z.array(budgetItemSchema).default([]),
+  goals: z.array(goalSchema).default([]),
+  applications: z.array(applicationSchema).default([]),
+});
+
+export const createApplicationSchema = applicationSchema;
+
+export const updateApplicationSchema = applicationSchema.partial();
+
+export type CreatePostLayoffPlanInput = z.infer<
+  typeof createPostLayoffPlanSchema
+>;
