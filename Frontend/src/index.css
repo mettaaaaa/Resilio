@@ -1,11 +1,18 @@
 
-@import "tailwindcss";
-
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", sans-serif;
+@import "tailwindcss";
 
+@theme {
+  /* Font */
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-label: "Plus Jakarta Sans", sans-serif;
+
+  /* Original Project Colors */
   --color-deep-navy: #102a43;
   --color-primary: #087e78;
   --color-primary-light: #e6f4f2;
@@ -13,10 +20,117 @@
   --color-background: #f7f9fb;
   --color-on-surface: #243b53;
   --color-muted: #829ab1;
+
+  /* Stitch Profile Colors */
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #00504a;
+  --color-light-teal: #ccfbf1;
+  --color-on-light-teal: #003733;
+
+  --color-slate-blue: #64748b;
+  --color-soft-blue: #eff6ff;
+  --color-on-soft-blue: #172b4d;
+
+  --color-pale-mint: #f0fdfa;
+  --color-on-pale-mint: #0f766e;
+
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f1f5f9;
+  --color-on-surface-muted: #64748b;
+
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-disabled: #cbd5e1;
+
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-success-text: #15803d;
+
+  --color-warning: #d97706;
+  --color-warning-bg: #fef3c7;
+  --color-warning-text: #b45309;
+
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-danger-text: #b91c1c;
+
+  --color-info: #2563eb;
+  --color-info-bg: #eff6ff;
+  --color-info-text: #1d4ed8;
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Stitch Typography */
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 30px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--letter-spacing: -0.1px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.1px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 600;
+
+  /* Stitch Spacing */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 28px;
+  --spacing-page-margin: 32px;
 }
 
+/* Global Reset */
 * {
   box-sizing: border-box;
+}
+
+html {
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 body {
@@ -24,4 +138,62 @@ body {
   font-family: "Plus Jakarta Sans", sans-serif;
   background: #f7f9fb;
   color: #243b53;
+}
+
+.profile-page {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background: #f8fafc;
+  color: #1e293b;
+
+  --color-primary: #0f766e;
+  --color-deep-navy: #172b4d;
+  --color-primary-light: #ccfbf1;
+  --color-surface: #f8fafc;
+  --color-background: #f8fafc;
+  --color-on-surface: #1e293b;
+  --color-muted: #64748b;
+}
+
+.profile-page input,
+.profile-page select,
+.profile-page button {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.profile-page input,
+.profile-page select {
+  box-sizing: border-box;
+}
+
+.profile-page button {
+  cursor: pointer;
+}
+
+/* Global clickable elements */
+button:not(:disabled),
+a[href],
+[role="button"]:not([aria-disabled="true"]),
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+summary {
+  cursor: pointer;
+}
+
+/* Disabled elements */
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Smooth hover transitions */
+button,
+a,
+[role="button"] {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }

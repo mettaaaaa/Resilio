@@ -83,28 +83,39 @@ function Sidebar({
           </nav>
         </div>
 
-        {/* Others */}
-        <div className="px-4 mt-6 pt-3 border-t border-slate-200">
-          <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-3">
-            Others
-          </p>
 
-          <nav className="space-y-1">
-            {otherItems.map((item) => (
-              <button
-                key={item.label}
-                className="w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs text-left text-slate-600 hover:bg-slate-50 transition"
-              >
-                <span className="text-base w-4 shrink-0 text-center">
-                  {item.icon}
-                </span>
+      {/* Others */}
+      <div className="px-4 mt-6 pt-3 border-t border-slate-200">
+        <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-3">
+          Others
+        </p>
 
-                <span className="truncate">{item.label}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
+        <nav className="space-y-1">
+          {otherItems.map((item) => (
+            <button
+              key={item.label}
+              onClick={() => {
+                if (item.label === "My Profile") {
+                  onNavigate("My Profile");
+                }
+              }}
+              className={`w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs text-left transition ${
+                activePage === item.label
+                  ? "bg-teal-50 text-teal-800 font-semibold"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <span className="text-base w-4 shrink-0 text-center">
+                {item.icon}
+              </span>
+
+              <span className="truncate">{item.label}</span>
+            </button>
+          ))}
+        </nav>
       </div>
+      </div>
+
 
       {/* User Profile */}
       <div className="shrink-0 border-t border-slate-200 p-5 flex items-center gap-3">

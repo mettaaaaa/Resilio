@@ -4,6 +4,12 @@ import Sidebar from "./components/Sidebar";
 import DashboardContent from "./components/DashboardContent";
 import CareerResilienceAssessment from "./components/CareerResilienceAssessment";
 import LoginPage from "./components/LoginPage";
+import FinancialSimulator from "./components/FinancialSimulator";
+import CareerTransition from "./components/CareerTransition";
+import JobMatching from "./components/JobMatching";
+import ReskillingRoadmap from "./components/ReskillingRoadmap";
+import PostLayoffPlanner from "./components/PostLayoffPlanner";
+import Profile from "./components/Profile";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -66,10 +72,24 @@ function App() {
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={toggleSidebar}
-              className="shrink-0 cursor-pointer border rounded-lg p-2 hover:bg-slate-100 transition"
+              className="w-9 h-9 shrink-0 cursor-pointer border border-slate-200 rounded-lg flex items-center justify-center hover:bg-slate-100 transition"
               aria-label="Toggle sidebar"
             >
-              ☰
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 6h16" />
+                <path d="M4 12h16" />
+                <path d="M4 18h16" />
+              </svg>
             </button>
 
             <div className="min-w-0">
@@ -109,14 +129,39 @@ function App() {
           </div>
         </header>
 
-        {/* Page Content */}
-        <div className="w-full min-w-0">
-          {activePage === "Overview" && <DashboardContent />}
+      {/* Page Content */}
+      <div className="w-full min-w-0">
+        {activePage === "Overview" && <DashboardContent />}
 
-          {activePage === "Career Resilience" && (
-            <CareerResilienceAssessment />
-          )}
-        </div>
+        {activePage === "Career Resilience" && (
+          <CareerResilienceAssessment />
+        )}
+
+        {activePage === "Financial Simulator" && (
+          <FinancialSimulator />
+        )}
+
+        {activePage === "Career Transition" && (
+          <CareerTransition />
+        )}
+
+        {activePage === "Job Matching" && (
+          <JobMatching />
+        )}
+
+        {activePage === "Reskilling Roadmap" && (
+          <ReskillingRoadmap />
+        )}
+
+        {activePage === "Post-Layoff Planner" && <PostLayoffPlanner />}
+
+        {activePage === "My Profile" && (
+          <Profile
+            onLogout={handleLogout}
+            onNavigate={handleNavigate}
+          />
+        )}
+      </div>
 
       </main>
     </div>
