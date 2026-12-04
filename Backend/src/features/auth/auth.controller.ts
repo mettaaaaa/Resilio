@@ -4,9 +4,6 @@ import { getUserById, loginUser, registerUser } from "./auth.service.js";
 
 
 export async function register(req: Request, res: Response) {
-  // parse() melempar ZodError kalau data tidak valid.
-  // Di Express 5, error dari fungsi async otomatis diteruskan ke errorHandler,
-  // jadi tidak perlu try/catch di sini.
   const input = registerSchema.parse(req.body);
 
   const result = await registerUser(input);
@@ -29,7 +26,6 @@ export async function login(req: Request, res: Response) {
 }
 
 export async function me(req: Request, res: Response) {
-  // userId diisi oleh middleware requireAuth setelah token terverifikasi.
   const userId = res.locals.userId as string;
 
   const user = await getUserById(userId);

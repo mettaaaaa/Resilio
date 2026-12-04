@@ -1,29 +1,28 @@
 import { z } from "zod";
 
-// Email: dirapikan dulu (spasi dibuang, jadi huruf kecil), baru dicek formatnya.
-// Tujuannya supaya "Budi@Mail.com " dan "budi@mail.com" dianggap email yang sama.
 const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email("Format email tidak valid"));
+  .pipe(z.email("Invalid email format"));
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100, "Nama maksimal 100 karakter"),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must be at most 100 characters"),
   email: emailSchema,
-  // Maksimal 72 karena bcrypt hanya memakai 72 byte pertama dari password.
   password: z
     .string()
-    .min(8, "Password minimal 8 karakter")
-    .max(72, "Password maksimal 72 karakter"),
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password must be at most 72 characters"),
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
-  // Saat login cukup cek tidak kosong; aturan panjang hanya berlaku saat membuat akun.
-  password: z.string().min(1, "Password wajib diisi"),
+  password: z.string().min(1, "Password is required"),
 });
 
-// Tipe TypeScript otomatis dari schema, dipakai di service nanti.
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
