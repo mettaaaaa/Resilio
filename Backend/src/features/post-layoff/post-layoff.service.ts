@@ -1,5 +1,11 @@
 import { prisma } from "../../config/prisma.js";
-import type { CreatePostLayoffPlanInput } from "./post-layoff.schema.js";
+import type {
+  CreateBudgetItemInput,
+  CreateGoalInput,
+  CreatePostLayoffPlanInput,
+  UpdateBudgetItemInput,
+  UpdateGoalInput,
+} from "./post-layoff.schema.js";
 
 const planInclude = {
   budgets: true,
@@ -28,6 +34,45 @@ export async function createPostLayoffPlan(
     },
     include: planInclude,
   });
+}
+
+export async function addBudgetItem(userId: string, input: CreateBudgetItemInput) {
+  const plan = await getPostLayoffPlan(userId);
+  if (!plan) return null;
+  return prisma.budgetItem.create({ data: { planId: plan.id, ...input } });
+}
+
+export async function addJobSearchGoal(userId: string, input: CreateGoalInput) {
+  const plan = await getPostLayoffPlan(userId);
+  if (!plan) return null;
+  return prisma.jobSearchGoal.create({ data: { planId: plan.id, ...input } });
+}
+export async function updateBudgetItem(
+  userId: string,
+  budgetId: string,
+  input: UpdateBudgetItemInput
+) {
+  const budget = await prisma.budgetItem.findFirst({
+    where: { id: budgetId, plan: { userId } },
+    select: { id: true },
+  });
+  if (!budget) return null;
+
+  return prisma.budgetItem.update({ where: { id: budgetId }, data: input });
+}
+
+export async function updateJobSearchGoal(
+  userId: string,
+  goalId: string,
+  input: UpdateGoalInput
+) {
+  const goal = await prisma.jobSearchGoal.findFirst({
+    where: { id: goalId, plan: { userId } },
+    select: { id: true },
+  });
+  if (!goal) return null;
+
+  return prisma.jobSearchGoal.update({ where: { id: goalId }, data: input });
 }
 
 export async function addApplication(

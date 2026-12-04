@@ -1,12 +1,22 @@
 
 import { useState, type FormEvent } from "react";
+import { apiRequest } from "../api/client";
 
 interface LoginPageProps {
-  onLogin: () => void;
+  onLogin: (token: string) => void;
 }
+
+type LoginResponse = {
+  status: string;
+  data: {
+    token: string;
+  };
+};
 
 function LoginPage({ onLogin }: LoginPageProps) {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [isRegistering, setIsRegistering] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -21,8 +31,13 @@ function LoginPage({ onLogin }: LoginPageProps) {
     setMessageType(type);
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (isRegistering && name.trim().length < 2) {
+      showMessage("Please enter your name (at least 2 characters).");
+      return;
+    }
 
     if (!email.trim() || !password.trim()) {
       showMessage("Please enter both your email and password.");
@@ -30,14 +45,37 @@ function LoginPage({ onLogin }: LoginPageProps) {
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
     if (!emailPattern.test(email)) {
       showMessage("Please enter a valid email address.");
       return;
     }
 
-    // Frontend prototype only. No backend authentication yet.
-    onLogin();
+    if (isRegistering && (password.length < 8 || password.length > 72)) {
+      showMessage("Password must be between 8 and 72 characters.");
+      return;
+    }
+
+    try {
+      const result = await apiRequest<LoginResponse>(
+        isRegistering ? "/auth/register" : "/auth/login",
+        {
+          method: "POST",
+          body: isRegistering
+            ? { name: name.trim(), email, password }
+            : { email, password },
+        }
+      );
+
+      onLogin(result.data.token);
+    } catch (error) {
+      showMessage(
+        error instanceof Error
+          ? error.message
+          : isRegistering
+            ? "Unable to create your account."
+            : "Unable to sign in."
+      );
+    }
   };
 
   return (
@@ -160,7 +198,7 @@ function LoginPage({ onLogin }: LoginPageProps) {
 
           <button
             type="button"
-            onClick={onLogin}
+            onClick={() => showMessage("Demo login is not connected. Please sign in with an account.", "info")}
             className="text-xs sm:text-sm font-semibold text-[#0F766E] hover:text-[#00504A] transition cursor-pointer"
           >
             Preview Demo Workspace →
@@ -174,11 +212,11 @@ function LoginPage({ onLogin }: LoginPageProps) {
 
             <div className="mb-8">
               <p className="text-xs font-semibold tracking-widest uppercase text-[#0F766E] mb-3">
-                Welcome Back
+                {isRegistering ? "Create Your Account" : "Welcome Back"}
               </p>
 
               <h2 className="text-3xl sm:text-4xl font-bold text-[#172B4D] tracking-tight">
-                Sign in to your account
+                {isRegistering ? "Create your account" : "Sign in to your account"}
               </h2>
 
               <p className="text-sm sm:text-base text-slate-500 mt-3 leading-relaxed">
@@ -201,6 +239,22 @@ function LoginPage({ onLogin }: LoginPageProps) {
 
             <form onSubmit={handleSubmit} className="space-y-5">
 
+              {isRegistering && (
+                <div>
+                  <label htmlFor="name" className="block text-sm font-semibold text-[#172B4D] mb-2">
+                    Full Name
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your full name"
+                    className="w-full h-12 px-4 rounded-lg border border-slate-200 bg-white text-sm text-[#172B4D] outline-none transition focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/10"
+                  />
+                </div>
+              )}
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-sm font-semibold text-[#172B4D] mb-2">
@@ -291,7 +345,7 @@ function LoginPage({ onLogin }: LoginPageProps) {
                 type="submit"
                 className="w-full h-12 rounded-lg bg-[#0F766E] hover:bg-[#00504A] text-white text-sm font-semibold transition shadow-sm cursor-pointer"
               >
-                Sign In to Dashboard →
+                {isRegistering ? "Create Account →" : "Sign In to Dashboard →"}
               </button>
             </form>
 
@@ -329,17 +383,18 @@ function LoginPage({ onLogin }: LoginPageProps) {
               </button>
             </div>
 
-            {/* Create Account */}
+            {/* Account mode toggle */}
             <p className="text-center text-sm text-slate-500 mt-8">
-              Don't have an account?{" "}
+              {isRegistering ? "Already have an account? " : "Don't have an account? "}
               <button
                 type="button"
-                onClick={() =>
-                  showMessage("Account registration is not available in this prototype.", "info")
-                }
+                onClick={() => {
+                  setIsRegistering((current) => !current);
+                  setMessage("");
+                }}
                 className="font-semibold text-[#0F766E] hover:underline cursor-pointer"
               >
-                Create account
+                {isRegistering ? "Sign in" : "Create account"}
               </button>
             </p>
 

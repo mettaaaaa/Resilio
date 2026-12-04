@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-const budgetItemSchema = z.object({
+export const budgetItemSchema = z.object({
   category: z.string().trim().min(1).max(100),
   planned: z.number().nonnegative(),
   actual: z.number().nonnegative(),
 });
 
-const goalSchema = z.object({
+export const goalSchema = z.object({
   title: z.string().trim().min(1).max(150),
   target: z.number().int().nonnegative(),
   unit: z.string().trim().min(1).max(50),
@@ -27,6 +27,8 @@ export const createPostLayoffPlanSchema = z.object({
 });
 
 export const createApplicationSchema = applicationSchema;
+export const createBudgetItemSchema = budgetItemSchema;
+export const createGoalSchema = goalSchema;
 
 export const updateApplicationSchema = applicationSchema.partial();
 
@@ -47,6 +49,8 @@ export type CreatePostLayoffPlanInput = z.infer<
   typeof createPostLayoffPlanSchema
 >;
 
+export type CreateBudgetItemInput = z.infer<typeof createBudgetItemSchema>;
+export type CreateGoalInput = z.infer<typeof createGoalSchema>;
 export type UpdateBudgetItemInput = z.infer<typeof updateBudgetItemSchema>;
 
 export type UpdateGoalInput = z.infer<typeof updateGoalSchema>;

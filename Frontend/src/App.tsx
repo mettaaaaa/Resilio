@@ -12,7 +12,7 @@ import PostLayoffPlanner from "./components/PostLayoffPlanner";
 import Profile from "./components/Profile";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activePage, setActivePage] = useState("Overview");
 
@@ -26,14 +26,14 @@ function App() {
   };
 
   const handleLogout = () => {
-    setIsLoggedIn(false);
+    setToken(null);
     setIsSidebarOpen(false);
     setActivePage("Overview");
   };
 
   // Show Login Page before entering the dashboard
-  if (!isLoggedIn) {
-    return <LoginPage onLogin={() => setIsLoggedIn(true)} />;
+  if (!token) {
+    return <LoginPage onLogin={(newToken) => setToken(newToken)} />;
   }
 
   return (
@@ -131,32 +131,33 @@ function App() {
 
       {/* Page Content */}
       <div className="w-full min-w-0">
-        {activePage === "Overview" && <DashboardContent />}
+        {activePage === "Overview" && <DashboardContent token={token} onNavigate={handleNavigate} />}
 
         {activePage === "Career Resilience" && (
-          <CareerResilienceAssessment />
+          <CareerResilienceAssessment token={token} />
         )}
 
         {activePage === "Financial Simulator" && (
-          <FinancialSimulator />
+          <FinancialSimulator token={token} />
         )}
 
         {activePage === "Career Transition" && (
-          <CareerTransition />
+          <CareerTransition token={token} />
         )}
 
         {activePage === "Job Matching" && (
-          <JobMatching />
+          <JobMatching token={token} />
         )}
 
         {activePage === "Reskilling Roadmap" && (
-          <ReskillingRoadmap />
+          <ReskillingRoadmap token={token} />
         )}
 
-        {activePage === "Post-Layoff Planner" && <PostLayoffPlanner />}
+        {activePage === "Post-Layoff Planner" && <PostLayoffPlanner token={token} />}
 
         {activePage === "My Profile" && (
           <Profile
+            token={token}
             onLogout={handleLogout}
             onNavigate={handleNavigate}
           />

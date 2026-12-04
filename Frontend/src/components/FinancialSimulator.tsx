@@ -1,5 +1,6 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "../api/client";
 
 type Scenario = "job-loss" | "salary-cut" | "delayed";
 
@@ -26,13 +27,54 @@ const initialInputs: FinancialInputs = {
 const formatIDR = (value: number) =>
   "Rp " + Math.round(value).toLocaleString("id-ID");
 
-function FinancialSimulator() {
+type SavedSimulation = { scenario: Scenario; savings: number; emergencyFund: number; monthlyIncome: number; severance: number; essentialExpenses: number; nonessentialExpenses: number; debtPayments: number; cutPercentage: number | null; delayMonths: number | null; runwayMonths: number; };
+type SimulationResponse = { data: { simulation: SavedSimulation & { breakdown: { monthlyBurn: number; runwayMonths: number; shortfallAtMonth12: number; }; }; }; };
+type SimulationsResponse = { data: { simulations: SavedSimulation[] }; };
+
+function FinancialSimulator({ token }: { token: string }) {
   const [inputs, setInputs] = useState<FinancialInputs>(initialInputs);
   const [scenario, setScenario] = useState<Scenario>("job-loss");
   const [cutPercentage, setCutPercentage] = useState(25);
   const [delayMonths, setDelayMonths] = useState(6);
+  const [serverResult, setServerResult] = useState<SimulationResponse["data"]["simulation"] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<SimulationsResponse>("/financial-simulations", { token })
+      .then(({ data }) => {
+        if (!active || data.simulations.length === 0) return;
+        const latest = data.simulations[0];
+        setInputs({ savings: latest.savings, emergency: latest.emergencyFund, income: latest.monthlyIncome, severance: latest.severance, essential: latest.essentialExpenses, nonessential: latest.nonessentialExpenses, debt: latest.debtPayments });
+        setScenario(latest.scenario);
+        setCutPercentage(latest.cutPercentage ?? 25);
+        setDelayMonths(latest.delayMonths ?? 6);
+        setNotice("Loaded your latest saved simulation.");
+      })
+      .catch((error: unknown) => {
+        if (active) setNotice(error instanceof Error ? `Could not load saved simulations: ${error.message}` : "Could not load saved simulations.");
+      });
+    return () => { active = false; };
+  }, [token]);
+
+  async function saveSimulation() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const response = await apiRequest<SimulationResponse>("/financial-simulations", {
+        method: "POST", token,
+        body: { scenario, savings: inputs.savings, emergencyFund: inputs.emergency, monthlyIncome: inputs.income, severance: inputs.severance, essentialExpenses: inputs.essential, nonessentialExpenses: inputs.nonessential, debtPayments: inputs.debt, ...(scenario === "salary-cut" ? { cutPercentage } : {}), ...(scenario === "delayed" ? { delayMonths } : {}) },
+      });
+      setServerResult(response.data.simulation);
+      setNotice("Simulation calculated and saved by the backend.");
+    } catch (error) {
+      setNotice(error instanceof Error ? `Could not save simulation: ${error.message}` : "Could not save simulation.");
+    } finally { setBusy(false); }
+  }
 
   const updateInput = (field: keyof FinancialInputs, value: string) => {
+    setServerResult(null);
     setInputs((prev) => ({
       ...prev,
       [field]: Math.max(0, Number(value) || 0),
@@ -121,6 +163,10 @@ function FinancialSimulator() {
       shortfall,
     };
   }, [inputs, scenario, cutPercentage, delayMonths]);
+
+  const displayedRunway = serverResult ? `${serverResult.breakdown.runwayMonths.toFixed(1)} mos` : result.runway;
+  const displayedBurn = serverResult?.breakdown.monthlyBurn ?? result.netBurn;
+  const displayedShortfall = serverResult ? formatIDR(serverResult.breakdown.shortfallAtMonth12) : result.shortfall;
 
   const maxValue = Math.max(
     10000000,
@@ -223,7 +269,7 @@ function FinancialSimulator() {
                 <button
                   key={item.value}
                   type="button"
-                  onClick={() => setScenario(item.value)}
+                  onClick={() => { setScenario(item.value); setServerResult(null); }}
                   className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition cursor-pointer ${
                     scenario === item.value
                       ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
@@ -247,7 +293,7 @@ function FinancialSimulator() {
                 <select
                   id="cut-percentage"
                   value={cutPercentage}
-                  onChange={(e) => setCutPercentage(Number(e.target.value))}
+                  onChange={(e) => { setCutPercentage(Number(e.target.value)); setServerResult(null); }}
                   className="w-full sm:w-auto rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
                 >
                   <option value={25}>25% reduction</option>
@@ -269,7 +315,7 @@ function FinancialSimulator() {
                 <select
                   id="delay-months"
                   value={delayMonths}
-                  onChange={(e) => setDelayMonths(Number(e.target.value))}
+                  onChange={(e) => { setDelayMonths(Number(e.target.value)); setServerResult(null); }}
                   className="w-full sm:w-auto rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
                 >
                   <option value={1}>1 month</option>
@@ -282,7 +328,8 @@ function FinancialSimulator() {
           </div>
         </section>
 
-        {/* Results */}
+          <button type="button" onClick={saveSimulation} disabled={busy} className="rounded-lg bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60">{busy ? "Saving simulation…" : "Calculate and save simulation"}</button>
+          {notice && <p role="status" className="text-sm text-slate-600">{notice}</p>}        {/* Results */}
         <section className="xl:col-span-7 flex flex-col gap-6 min-w-0">
 
           {/* Summary Metrics */}
@@ -293,7 +340,7 @@ function FinancialSimulator() {
                 Estimated Runway
               </span>
               <span className="text-2xl sm:text-3xl font-bold text-[#172B4D] tabular-nums mt-2 block">
-                {result.runway}
+                {displayedRunway}
               </span>
               <span className="text-xs text-[#0F766E] block mt-2">
                 Including severance & emergency fund
@@ -305,7 +352,7 @@ function FinancialSimulator() {
                 Monthly Net Burn
               </span>
               <span className="text-xl sm:text-2xl font-bold text-[#172B4D] tabular-nums mt-2 block break-words">
-                {formatIDR(result.netBurn)}
+                {formatIDR(displayedBurn)}
               </span>
               <span className="text-xs text-slate-500 block mt-2">
                 Essential + non-essential + debt
@@ -317,7 +364,7 @@ function FinancialSimulator() {
                 12-Month Shortfall
               </span>
               <span className="text-xl sm:text-2xl font-bold text-amber-700 tabular-nums mt-2 block break-words">
-                {result.shortfall}
+                {displayedShortfall}
               </span>
               <span className="text-xs text-slate-500 block mt-2">
                 Gap if unemployed 12 months

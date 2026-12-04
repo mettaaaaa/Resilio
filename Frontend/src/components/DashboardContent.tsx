@@ -1,147 +1,41 @@
-
-import OverviewPanels from "./OverviewPanels";
-
-const statistics = [
-  {
-    title: "Resilience Score",
-    value: "76/100",
-    badge: "Good",
-    description:
-      "Strong adaptability and digital literacy; moderate task automation exposure.",
-    button: "View Assessment",
-  },
-  {
-    title: "Financial Runway",
-    value: "5.5",
-    unit: "months",
-    badge: "Baseline",
-    description:
-      "Based on Rp 44.000.000 savings and Rp 8.000.000 monthly expenses.",
-    button: "Simulate Scenarios",
-  },
-  {
-    title: "Skill Development",
-    value: "4 of 7",
-    unit: "skills completed",
-    badge: "57%",
-    description:
-      "Target role: Business Analyst (3 modules left).",
-    button: "View Roadmap",
-    progress: true,
-  },
-  {
-    title: "Job Applications",
-    value: "12",
-    unit: "applications",
-    badge: "Active",
-    description:
-      "3 interviews in progress; 2 saved matches above Rp 10M.",
-    button: "Track Applications",
-  },
-];
-
-function DashboardContent() {
-  return (
-    <div className="w-full min-w-0 p-4 sm:p-5 lg:p-7 space-y-5 lg:space-y-6">
-
-      {/* Preparation Mode Banner */}
-      <section className="bg-blue-50 border border-blue-100 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-5">
-
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="shrink-0 bg-white rounded-lg p-2 text-blue-600">
-            ♢
-          </div>
-
-          <div className="min-w-0">
-            <h2 className="font-semibold text-sm sm:text-base text-deep-navy">
-              Preparation Mode: Strengthening Career Security
-            </h2>
-
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed max-w-2xl">
-              You are currently employed. Focus on building transferable
-              skills and maintaining a 6-month emergency buffer.
-            </p>
-          </div>
-        </div>
-
-        <button className="cursor-pointer w-full lg:w-auto shrink-0 bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-xs font-medium text-deep-navy hover:bg-slate-50 transition">
-          Preview Post-Layoff Mode
-        </button>
-      </section>
-
-      {/* Statistics Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-
-        {statistics.map((item) => (
-          <div
-            key={item.title}
-            className="min-w-0 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col min-h-[230px] sm:min-h-[250px]"
-          >
-
-            {/* Card Header */}
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs text-slate-500 min-w-0">
-                {item.title}
-              </h3>
-
-              <span className="shrink-0 text-[10px] rounded-full px-2 py-1 bg-teal-50 text-teal-700">
-                {item.badge}
-              </span>
-            </div>
-
-            {/* Card Value */}
-            <div className="flex flex-wrap items-baseline gap-2 mt-3">
-              <span className="text-2xl sm:text-3xl font-bold text-deep-navy">
-                {item.value}
-              </span>
-
-              {item.unit && (
-                <span className="text-xs text-slate-500">
-                  {item.unit}
-                </span>
-              )}
-            </div>
-
-            {/* Progress Bar */}
-            {item.progress && (
-              <div
-                className="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden"
-                role="progressbar"
-                aria-valuenow={57}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div className="w-[57%] h-full bg-primary rounded-full" />
-              </div>
-            )}
-
-            {/* Description */}
-            <p className="text-xs leading-relaxed text-slate-500 mt-3 mb-4">
-              {item.description}
-            </p>
-
-            {/* Action Button */}
-            <button
-              className={`cursor-pointer mt-auto w-full rounded-lg py-2.5 px-2 text-xs font-medium transition ${
-                item.title === "Financial Runway"
-                  ? "bg-primary text-white hover:bg-teal-800"
-                  : "bg-slate-100 text-deep-navy hover:bg-slate-200"
-              }`}
-            >
-              {item.button}
-            </button>
-
-          </div>
-        ))}
-      </section>
-
-      {/* Overview Panels */}
-      <section className="w-full min-w-0">
-        <OverviewPanels />
-      </section>
-
-    </div>
-  );
+import { useEffect, useState } from "react";
+import { apiRequest } from "../api/client";
+type Assessment = { overallScore: number };
+type Simulation = { runwayMonths: number };
+type Roadmap = { targetCareer: string; milestones: { completed: boolean }[] };
+type Plan = { applications: unknown[] } | null;
+type Job = { interactions: { saved: boolean; applied: boolean }[] };
+type Summary = { score: string; runway: string; roadmap: string; roadmapProgress: number; applications: string; jobsSaved: number };
+type DashboardProps = { token: string; onNavigate: (page: string) => void };
+const empty: Summary = { score: "—", runway: "—", roadmap: "—", roadmapProgress: 0, applications: "—", jobsSaved: 0 };
+export default function DashboardContent({ token, onNavigate }: DashboardProps) {
+ const [summary, setSummary] = useState(empty); const [notice, setNotice] = useState("");
+ useEffect(() => { let alive = true;
+  Promise.allSettled([
+   apiRequest<{ data: { assessments: Assessment[] } }>("/career-assessments", { token }),
+   apiRequest<{ data: { simulations: Simulation[] } }>("/financial-simulations", { token }),
+   apiRequest<{ data: { roadmaps: Roadmap[] } }>("/reskilling-roadmaps", { token }),
+   apiRequest<{ data: { plan: Plan } }>("/post-layoff", { token }),
+   apiRequest<{ data: { jobs: Job[] } }>("/jobs", { token }),
+  ]).then((results) => { if (!alive) return;
+   const [a, f, r, p, j] = results;
+   const assessment = a.status === "fulfilled" ? a.value.data.assessments[0] : undefined;
+   const simulation = f.status === "fulfilled" ? f.value.data.simulations[0] : undefined;
+   const roadmap = r.status === "fulfilled" ? r.value.data.roadmaps[0] : undefined;
+   const plan = p.status === "fulfilled" ? p.value.data.plan : null;
+   const jobs = j.status === "fulfilled" ? j.value.data.jobs : [];
+   const total = roadmap?.milestones.length ?? 0; const done = roadmap?.milestones.filter((m) => m.completed).length ?? 0;
+   setSummary({ score: assessment ? `${assessment.overallScore}/100` : "No assessment", runway: simulation ? `${simulation.runwayMonths} months` : "No simulation", roadmap: roadmap?.targetCareer ?? "No roadmap", roadmapProgress: total ? Math.round(done / total * 100) : 0, applications: plan ? String(plan.applications.length) : "No plan", jobsSaved: jobs.reduce((count, job) => count + (job.interactions.some((item) => item.saved) ? 1 : 0), 0) });
+   setNotice(results.some((result) => result.status === "rejected") ? "Some dashboard data could not be loaded. Open a feature screen to retry." : "");
+  }); return () => { alive = false; }; }, [token]);
+ const cards = [
+  { title: "Career resilience", value: summary.score, page: "Career Resilience", action: "Open assessment" },
+  { title: "Financial runway", value: summary.runway, page: "Financial Simulator", action: "Open simulator" },
+  { title: "Reskilling progress", value: summary.roadmap, page: "Reskilling Roadmap", action: `${summary.roadmapProgress}% complete` },
+  { title: "Applications tracked", value: summary.applications, page: "Post-Layoff Planner", action: "Open planner" },
+ ];
+ return <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 p-4 sm:p-6 lg:p-8"><header><h1 className="text-2xl font-bold text-slate-900">Overview Dashboard</h1><p className="mt-1 text-sm text-slate-600">A summary of the information saved to your Resilio account.</p></header>{notice && <p role="status" className="rounded-lg border bg-white px-4 py-3 text-sm text-slate-600">{notice}</p>}
+  <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map((card) => <article key={card.title} className="flex min-h-44 flex-col rounded-xl border border-slate-200 bg-white p-5"><h2 className="text-sm text-slate-500">{card.title}</h2><p className="mt-3 text-2xl font-bold text-slate-900">{card.value}</p><button type="button" onClick={() => onNavigate(card.page)} className="mt-auto pt-5 text-left text-sm font-semibold text-teal-700">{card.action} →</button></article>)}</section>
+  <section className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="font-semibold text-slate-900">Job matches</h2><p className="mt-1 text-sm text-slate-600">{summary.jobsSaved} saved jobs</p><button type="button" onClick={() => onNavigate("Job Matching")} className="mt-3 text-sm font-semibold text-teal-700">Browse matches →</button></section>
+ </main>;
 }
-
-export default DashboardContent;

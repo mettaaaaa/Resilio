@@ -8,7 +8,10 @@
     "dev": "tsx watch src/index.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/index.js",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "test": "tsx --test src/features/career-assessment/career-assessment.calculator.test.ts src/features/financial-simulator/financial-simulator.calculator.test.ts src/features/career-transition/career-transition.recommender.test.ts src/features/job-matching/job-matching.matcher.test.ts src/features/reskilling/reskilling.generator.test.ts src/routes/health.routes.test.ts src/features/auth/auth.routes.test.ts src/routes/not-found.routes.test.ts src/features/career-assessment/career-assessment.validation.routes.test.ts",
+    "test:db": "tsx --test src/routes/health.db.routes.test.ts",
+    "test:integration": "tsx --test src/routes/saved-data.integration.test.ts"
   },
   "keywords": [],
   "author": "",

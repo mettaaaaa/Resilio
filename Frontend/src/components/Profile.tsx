@@ -1,7 +1,9 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiRequest } from "../api/client";
 
 type ProfileProps = {
+  token: string;
   onLogout: () => void;
   onNavigate: (page: string) => void;
 };
@@ -85,27 +87,64 @@ function Icon({
   }
 }
 
-function Profile({ onLogout, onNavigate }: ProfileProps) {
-  const [fullName, setFullName] = useState("Alex Pratama");
-  const [email, setEmail] = useState("alex.pratama@company.co.id");
-  const [jobTitle, setJobTitle] = useState("Operations Specialist");
-  const [industry, setIndustry] = useState("Logistics & Supply Chain");
+type ProfileApiResponse = { data: { profile: { currentRole: string | null; skills: string[]; yearsExperience: number; minSalary: number } | null } };
+type UserApiResponse = { data: { user: { name: string; email: string } } };
+
+function Profile({ token, onLogout, onNavigate }: ProfileProps) {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
+  const [skillsText, setSkillsText] = useState("");
+  const [minimumSalary, setMinimumSalary] = useState("0");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [industry, setIndustry] = useState("");
   const [employmentStatus, setEmploymentStatus] = useState("employed");
   const [experience, setExperience] = useState("6");
   const [careerGoal, setCareerGoal] = useState(
-    "Transition to Business Analyst or Operations Strategy"
+    ""
   );
 
-  const [savedProfile, setSavedProfile] = useState({
-    name: "Alex Pratama",
-    email: "alex.pratama@company.co.id",
-    jobTitle: "Operations Specialist",
-    industry: "Logistics & Supply Chain",
-    status: "employed",
-  });
+  const [savedProfile, setSavedProfile] = useState({ name: "", email: "", jobTitle: "", industry: "", status: "employed" });
 
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadProfile() {
+      setIsLoading(true);
+      try {
+        const [profileResult, userResult] = await Promise.all([
+          apiRequest<ProfileApiResponse>("/profile", { token }),
+          apiRequest<UserApiResponse>("/auth/me", { token }),
+        ]);
+        if (!active) return;
+
+        const profile = profileResult.data.profile;
+        const user = userResult.data.user;
+        const role = profile?.currentRole ?? "";
+        setFullName(user.name);
+        setEmail(user.email);
+        setJobTitle(role);
+        setSkillsText(profile?.skills.join(", ") ?? "");
+        setExperience(String(profile?.yearsExperience ?? 0));
+        setMinimumSalary(String(profile?.minSalary ?? 0));
+        setSavedProfile({ name: user.name, email: user.email, jobTitle: role, industry: "", status: "employed" });
+      } catch (error) {
+        if (active) {
+          setToastMessage(error instanceof Error ? error.message : "Unable to load profile.");
+          setShowToast(true);
+        }
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    void loadProfile();
+    return () => { active = false; };
+  }, [token]);
 
   const initials =
     savedProfile.name
@@ -118,15 +157,15 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
 
   const statusDetails = {
     employed: {
-      label: "Employed • Preparation Mode",
+      label: "Account profile",
       className: "bg-soft-blue text-on-soft-blue",
     },
     notice: {
-      label: "Notice Period • Preparing",
+      label: "Account profile",
       className: "bg-warning-bg text-warning-text",
     },
     "laid-off": {
-      label: "In Transition • Recovery Mode",
+      label: "Account profile",
       className: "bg-warning-bg text-warning-text",
     },
   };
@@ -134,30 +173,41 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
   const currentStatus =
     statusDetails[savedProfile.status as keyof typeof statusDetails];
 
-  const handleCareerSave = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCareerSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const years = Number(experience);
+    const salary = Number(minimumSalary);
+    if (!Number.isInteger(years) || years < 0 || years > 60 || !Number.isFinite(salary) || salary < 0) {
+      setToastMessage("Enter valid experience and minimum salary values.");
+      setShowToast(true);
+      return;
+    }
 
-    const name = fullName.trim() || "Alex Pratama";
-    const userEmail =
-      email.trim() || "alex.pratama@company.co.id";
-    const title = jobTitle.trim() || "Operations Specialist";
-
-    setFullName(name);
-    setEmail(userEmail);
-    setJobTitle(title);
-
-    setSavedProfile({
-      name,
-      email: userEmail,
-      jobTitle: title,
-      industry,
-      status: employmentStatus,
-    });
-
-    setToastMessage(
-      "Profile changes saved and synced across your workspace."
-    );
-    setShowToast(true);
+    setIsSaving(true);
+    try {
+      const result = await apiRequest<ProfileApiResponse>("/profile", {
+        method: "PUT",
+        token,
+        body: {
+          currentRole: jobTitle.trim() || null,
+          skills: skillsText.split(",").map((skill) => skill.trim()).filter(Boolean),
+          yearsExperience: years,
+          minSalary: salary,
+        },
+      });
+      const profile = result.data.profile;
+      setJobTitle(profile?.currentRole ?? "");
+      setSkillsText(profile?.skills.join(", ") ?? "");
+      setExperience(String(profile?.yearsExperience ?? 0));
+      setMinimumSalary(String(profile?.minSalary ?? 0));
+      setSavedProfile((current) => ({ ...current, jobTitle: profile?.currentRole ?? "" }));
+      setToastMessage("Profile saved. Name and email come from your account; industry, employment status, and career goal are not stored by the current profile API.");
+    } catch (error) {
+      setToastMessage(error instanceof Error ? error.message : "Unable to save profile.");
+    } finally {
+      setIsSaving(false);
+      setShowToast(true);
+    }
   };
 
   return (
@@ -214,8 +264,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
             </div>
 
             <p className="font-body text-body-md text-on-surface-muted">
-              {savedProfile.jobTitle} • {savedProfile.industry} • Jakarta,
-              Indonesia
+              {savedProfile.jobTitle || "Add your current role"}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -236,7 +285,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
               <span className="inline-flex items-center gap-1.5 text-primary">
                 <Icon name="target" className="w-3.5 h-3.5" />
                 <span className="font-label text-label-md">
-                  Target: Business Analyst
+                  Career goal is not saved yet
                 </span>
               </span>
             </div>
@@ -276,8 +325,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                 </h3>
 
                 <p className="font-body text-body-md text-on-surface-muted mt-0.5">
-                  Used to benchmark industry demand, task-level AI exposure,
-                  and transition paths.
+                  Only current role, skills, experience, and minimum salary are saved. Industry, employment status, and career goal are not stored by the current backend.
                 </p>
               </div>
             </header>
@@ -296,7 +344,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                   <input
                     type="text"
                     value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    readOnly
                     className="w-full rounded border border-border bg-surface-card px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
@@ -309,7 +357,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                   <input
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    readOnly
                     className="w-full rounded border border-border bg-surface-card px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
@@ -332,7 +380,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
 
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-label-lg text-deep-navy">
-                    Industry
+                    Industry (not saved yet)
                   </span>
 
                   <select
@@ -360,7 +408,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-label-lg text-deep-navy">
-                    Employment status
+                    Employment status (not saved yet)
                   </span>
 
                   <select
@@ -396,10 +444,20 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                 </label>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-label-lg text-deep-navy">Skills (comma-separated)</span>
+                  <input type="text" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="Excel, SQL, Communication" className="w-full rounded border border-border bg-surface-card px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-label-lg text-deep-navy">Minimum monthly salary (IDR)</span>
+                  <input type="number" min="0" value={minimumSalary} onChange={(e) => setMinimumSalary(e.target.value)} className="w-full rounded border border-border bg-surface-card px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+                </label>
+              </div>
               {/* Career Goal */}
               <label className="flex flex-col gap-1.5">
                 <span className="font-label text-label-lg text-deep-navy">
-                  Primary career goal
+                  Primary career goal (not saved yet)
                 </span>
 
                 <input
@@ -414,10 +472,11 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
               <div className="flex items-center justify-end gap-3 pt-2 border-t border-border">
                 <button
                   type="submit"
+                  disabled={isLoading || isSaving}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-150"
                 >
                   <span className="font-label text-label-lg">
-                    Save Profile Changes
+                    {isLoading ? "Loading profile…" : isSaving ? "Saving…" : "Save supported profile fields"}
                   </span>
                 </button>
               </div>
@@ -443,12 +502,12 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                 </h3>
 
                 <p className="font-label text-label-md text-on-surface-muted mt-0.5">
-                  Last assessed 3 days ago
+                  Open Career Resilience to view or create your saved assessment
                 </p>
               </div>
 
               <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-success-bg text-success-text font-label text-label-md">
-                Good
+                Not assessed
               </span>
             </header>
 
@@ -459,7 +518,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                 </span>
 
                 <span className="font-title text-title-md text-deep-navy tabular-nums">
-                  76/100
+                  —
                 </span>
               </div>
 
@@ -469,7 +528,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                 </span>
 
                 <span className="font-title text-title-md text-deep-navy tabular-nums">
-                  8.4 months
+                  —
                 </span>
               </div>
 
@@ -479,7 +538,7 @@ function Profile({ onLogout, onNavigate }: ProfileProps) {
                 </span>
 
                 <span className="font-title text-title-md text-primary tabular-nums">
-                  85%
+                  —
                 </span>
               </div>
             </div>
