@@ -2,11 +2,11 @@ import "dotenv/config"; // memuat .env, karena CLI Prisma tidak lewat env.ts kit
 import { defineConfig, env } from "prisma/config";
 
 export default defineConfig({
-  schema: "prisma/schema.prisma", // lokasi schema
+  schema: "prisma/schema.prisma",
   migrations: {
-    path: "prisma/migrations", // folder hasil migrasi
+    path: "prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"), // diambil dari .env
+    url: env("DATABASE_URL"),
   },
 });
