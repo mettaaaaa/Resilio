@@ -198,7 +198,7 @@ function LoginPage({ onLogin }: LoginPageProps) {
 
           <button
             type="button"
-            onClick={() => showMessage("Demo login is not connected. Please sign in with an account.", "info")}
+            onClick={() => onLogin("demo-mode")}
             className="text-xs sm:text-sm font-semibold text-[#0F766E] hover:text-[#00504A] transition cursor-pointer"
           >
             Preview Demo Workspace →
