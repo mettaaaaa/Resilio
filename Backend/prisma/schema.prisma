@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client"
+  // BERBEDA dari contoh docs: output ditaruh di dalam src/ karena tsconfig kita
+  // memakai rootDir "src". Kalau di luar src, build (tsc) akan error.
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) // ID acak, tidak bisa ditebak berurutan
+  email        String   @unique // tidak boleh ada dua akun dengan email sama
+  passwordHash String // yang disimpan hash bcrypt, BUKAN password asli
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt // diperbarui otomatis tiap data berubah
+
+  @@map("users") // nama tabel di database: users
+}

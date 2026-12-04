@@ -1,0 +1,23 @@
+# Dependency
+node_modules/
+
+# Hasil build
+dist/
+
+# Environment variable asli (berisi data rahasia)
+.env
+.env.*
+# .env.example tetap ikut ke Git sebagai template
+!.env.example
+
+# Log
+*.log
+npm-debug.log*
+
+# File bawaan sistem/editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# BARU: hasil generate Prisma Client (bisa dibuat ulang)
+src/generated/
