@@ -3,8 +3,10 @@ import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import DashboardContent from "./components/DashboardContent";
 import CareerResilienceAssessment from "./components/CareerResilienceAssessment";
+import LoginPage from "./components/LoginPage";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activePage, setActivePage] = useState("Overview");
 
@@ -16,6 +18,17 @@ function App() {
     setActivePage(page);
     setIsSidebarOpen(false);
   };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setIsSidebarOpen(false);
+    setActivePage("Overview");
+  };
+
+  // Show Login Page before entering the dashboard
+  if (!isLoggedIn) {
+    return <LoginPage onLogin={() => setIsLoggedIn(true)} />;
+  }
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
@@ -86,9 +99,12 @@ function App() {
               ♧
             </button>
 
-            <button className="cursor-pointer border rounded-lg px-2 sm:px-3 py-2 text-xs hover:bg-slate-100 transition whitespace-nowrap">
-              <span className="sm:hidden">AP</span>
-              <span className="hidden sm:inline">AP &nbsp; Alex Pratama</span>
+            <button
+              onClick={handleLogout}
+              className="cursor-pointer border rounded-lg px-2 sm:px-3 py-2 text-xs hover:bg-slate-100 transition whitespace-nowrap"
+            >
+              <span className="sm:hidden">Logout</span>
+              <span className="hidden sm:inline">AP &nbsp; Logout</span>
             </button>
           </div>
         </header>

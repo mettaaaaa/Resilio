@@ -30,31 +30,28 @@ function Sidebar({
   return (
     <aside className="w-[225px] h-screen bg-white border-r border-slate-200 flex flex-col shrink-0 overflow-hidden">
 
-      {/* Logo */}
-      <div className="h-16 min-h-16 flex items-center justify-between gap-3 px-5 border-b border-slate-100">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 shrink-0 rounded-lg bg-deep-navy text-white flex items-center justify-center">
-            ◈
-          </div>
+    {/* Logo */}
+    <div className="h-16 min-h-16 flex items-center justify-between gap-3 px-5 border-b border-slate-100">
+      <div className="flex items-center gap-3">
+        <img
+          src="/src/assets/gemini-svg.svg"
+          alt="Resilio Logo"
+          className="w-8 h-8 shrink-0 object-contain"
+        />
 
-          <div>
-            <h1 className="font-bold text-lg text-deep-navy leading-tight">
-              Resilio
-            </h1>
-            <p className="text-[10px] text-slate-500">
-              Navigate Change
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={onToggle}
-          className="cursor-pointer text-slate-500 hover:bg-slate-100 rounded-lg p-1 transition"
-          aria-label="Close sidebar"
-        >
-          ✕
-        </button>
+        <h1 className="font-bold text-lg text-deep-navy leading-tight">
+          Resilio
+        </h1>
       </div>
+
+      <button
+        onClick={onToggle}
+        className="cursor-pointer text-slate-500 hover:bg-slate-100 rounded-lg p-1 transition"
+        aria-label="Close sidebar"
+      >
+        ✕
+      </button>
+    </div>
 
       {/* Scrollable Menu */}
       <div className="flex-1 overflow-y-auto py-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
