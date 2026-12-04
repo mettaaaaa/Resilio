@@ -16,6 +16,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
   DATABASE_URL: z.string().startsWith("postgresql://"),
+  // BARU: kunci rahasia penanda tangan token. Minimal 32 karakter supaya sulit ditebak.
+  JWT_SECRET: z.string().min(32),
+  // BARU: masa berlaku token dalam detik (default 7 hari = 604800).
+  JWT_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().default(604800),
 });
 
 const parsed = envSchema.safeParse(process.env);
